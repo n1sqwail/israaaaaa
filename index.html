@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>متاهة الوتين - إسراء</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --bg-light-pink: #ffe4e1; 
+            --dark-pink: #c71585;      
+            --accent-pink: #ff1493;    
+            --text-color: #4a0e2e;     
+        }
+        
+        body { 
+            margin: 0; padding: 0; background-color: var(--bg-light-pink); 
+            height: 100vh; display: flex; justify-content: center; align-items: center; 
+            overflow: hidden; font-family: 'Tajawal', sans-serif;
+        }
+
+        /* أنيميشن ناعم لتساقط القلوب */
+        .falling-item {
+            position: absolute; top: -50px; font-size: 22px; z-index: 1;
+            animation: fall linear forwards; pointer-events: none;
+            color: var(--dark-pink); opacity: 0.4;
+        }
+        @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(15px);
+            padding: 40px; border-radius: 35px; width: 90%; max-width: 550px;
+            border: 2px solid var(--dark-pink); 
+            box-shadow: 0 15px 45px rgba(199, 21, 133, 0.15);
+            text-align: center; position: relative; z-index: 10;
+        }
+
+        #question { 
+            font-size: 21px; color: var(--text-color); min-height: 90px; 
+            margin-bottom: 25px; font-weight: 700; line-height: 1.7;
+        }
+
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+        .btn {
+            background: white; border: 1.5px solid var(--dark-pink); color: var(--dark-pink);
+            padding: 12px 10px; font-size: 15px; border-radius: 18px; cursor: pointer;
+            transition: 0.3s ease; font-weight: bold;
+        }
+        .btn:hover { 
+            background: var(--dark-pink); color: white;
+            transform: translateY(-3px); box-shadow: 0 5px 15px rgba(199, 21, 133, 0.2);
+        }
+
+        .love-letter { 
+            font-family: 'Amiri', serif; font-size: 20px; line-height: 2; color: var(--dark-pink); 
+            padding: 15px; background: rgba(255, 255, 255, 0.5); border-radius: 20px;
+            border: 1px dashed var(--dark-pink); margin-top: 10px;
+        }
+
+        .footer-info { margin-top: 20px; color: var(--dark-pink); font-size: 13px; font-weight: bold; opacity: 0.7; }
+        
+        /* تأثير الاهتزاز عند العناد */
+        .shake { animation: shakeAnim 0.5s; }
+        @keyframes shakeAnim { 0%, 100% {transform: translateX(0);} 25% {transform: translateX(-5px);} 75% {transform: translateX(5px);} }
+    </style>
+</head>
+<body>
+
+<div class="game-container" id="game-box">
+    <div id="content">
+        <div id="question">وتين القلب.. إسراء ❤️<br>تحدي الـ 50 سؤالاً.. كل خيار يغير مسارك!</div>
+        <div id="options" class="options-grid">
+            <button class="btn" style="grid-column: span 2;" onclick="startGame()">ابدئي الرحلة الأسطورية ✨</button>
+        </div>
+    </div>
+    <div class="footer-info" id="status">التقدم: 0 / 50</div>
+</div>
+
+<script>
+    // نظام تساقط الرموز
+    const items = ['🌸', '💖', 'إسراء', '🌹', '💎', 'وتين'];
+    setInterval(() => {
+        const item = document.createElement('div');
+        item.className = 'falling-item';
+        item.innerText = items[Math.floor(Math.random() * items.length)];
+        item.style.left = Math.random() * 100 + 'vw';
+        item.style.animationDuration = (Math.random() * 2 + 4) + 's';
+        document.body.appendChild(item);
+        setTimeout(() => item.remove(), 6000);
+    }, 500);
+
+    let globalCounter = 0;
+    let currentQuestions = [];
+    
+    // مصفوفة الأسئلة المتنوعة (ستتكرر بشكل عشوائي لتصل إلى 50)
+    const masterPool = [
+        { q: "من هو الشخص الذي تعتبرينه أمانكِ في هذه الدنيا؟", opts: ["وائل حبيب قلبي", "لا أحد", "صديقاتي", "أنا فقط"], ans: 0 },
+        { q: "لو وائل طلب منكِ تسمية القطة القادمة، ماذا تختارين؟", opts: ["بسبوسة", "فلفل", "لوزة", "لن أوافق على قطة"], ans: 0 },
+        { q: "أجمل صفة تحبينها في وائل؟", opts: ["حنيته", "صبره عليّ", "رجولته", "كل شيء فيه"], ans: 3 },
+        { q: "لو استيقظتِ ووجدتِ وائل حضّر الفطور، ماذا تتوقعين؟", opts: ["فطور ملكي", "بيض محروق", "كوب شاي فقط", "مفاجأة لذيذة"], ans: 0 },
+        { q: "ما هو الاسم الذي ينبض له قلبكِ من بين أطفالنا؟", opts: ["وتين", "عثمان", "ميار", "السبعة كلهم"], ans: 3 },
+        { q: "لو طلب وائل أن تتركا كل شيء وتسافرا غداً؟", opts: ["موافقة فوراً", "أحتاج وقتاً", "من سيهتم بالبيت؟", "سآخذ الأطفال معي"], ans: 0 },
+        { q: "من يحب المشاكل أكثر في البيت؟", opts: ["إسراء المشاكسة", "وائل الهادئ", "عثمان", "وتين"], ans: 0 },
+        { q: "لو وائل صار ملكاً، ماذا ستكونين أنتِ؟", opts: ["ملكته وتينه", "مساعدته", "وزيرة العناد", "أنا الملكة!"], ans: 0 },
+        { q: "أين هي جنتكِ على الأرض؟", opts: ["في حضن وائل", "في بيتي", "بين أطفالي", "كل مكان مع عائلتي"], ans: 3 },
+        { q: "كيف تصفين حب وائل لكِ؟", opts: ["بحر لا ينتهي", "وتين الحياة", "نبض قلبي", "كل الكلمات لا تكفي"], ans: 3 },
+        { q: "لو وائل نام غاضباً منكِ بسبب عنادك؟", opts: ["لا أنام حتى يرضى", "أتركه يهدأ", "أنام وأنا زعلانة", "أوقظه لأتشاجر!"], ans: 0 },
+        { q: "هل ستظلين تحبين وائل حتى لو أصبح عجوزاً؟", opts: ["سأحبه أكثر وأكثر", "سأفكر وقتها", "سأتركه لعثمان", "الحب لا يشيب"], ans: 0 }
+    ];
+
+    function shuffle(array) { return array.sort(() => Math.random() - 0.5); }
+
+    function startGame() {
+        currentQuestions = [];
+        // بناء قائمة الـ 50 سؤالاً من خلال خلط وتكرار الأسئلة
+        for(let i=0; i<5; i++) {
+            currentQuestions.push(...shuffle([...masterPool]));
+        }
+        currentQuestions = currentQuestions.slice(0, 50);
+        globalCounter = 0;
+        playStep(0);
+    }
+
+    function playStep(index) {
+        if (index >= 50) { showFinalLetter(); return; }
+        
+        globalCounter++;
+        document.getElementById("status").innerText = "التقدم: " + globalCounter + " / 50";
+
+        // المحطة العاشرة (10, 20, 30, 40) تظهر فيها الرسالة الشعرية
+        if (globalCounter > 1 && globalCounter % 10 === 0) {
+            askSideQuestion(index);
+            return;
+        }
+
+        const node = currentQuestions[index];
+        const qElem = document.getElementById("question");
+        const optDiv = document.getElementById("options");
+
+        qElem.innerText = node.q;
+        optDiv.innerHTML = "";
+        node.opts.forEach((o, i) => {
+            const b = document.createElement("button");
+            b.className = "btn";
+            b.innerText = o;
+            b.onclick = () => {
+                if (i !== node.ans) {
+                    triggerSpy(index);
+                } else {
+                    playStep(index + 1);
+                }
+            };
+            optDiv.appendChild(b);
+        });
+    }
+
+    function triggerSpy(nextIdx) {
+        const qElem = document.getElementById("question");
+        const optDiv = document.getElementById("options");
+        const gameBox = document.getElementById("game-box");
+        gameBox.classList.add("shake");
+        
+        qElem.innerText = "وائل يراقبكِ الآن.. إجابة فيها عناد! 👀";
+        optDiv.innerHTML = "";
+        const bRetry = document.createElement("button");
+        bRetry.className = "btn"; bRetry.style.gridColumn = "span 2";
+        bRetry.innerText = "سأختار ما يرضي وتيني ❤️";
+        bRetry.onclick = () => {
+            gameBox.classList.remove("shake");
+            playStep(nextIdx);
+        };
+        optDiv.appendChild(bRetry);
+    }
+
+    function askSideQuestion(nextIdx) {
+        const qElem = document.getElementById("question");
+        const optDiv = document.getElementById("options");
+        qElem.innerText = "وصلتِ للخطوة " + globalCounter + ".. هل تريدين قراءة ما كتبه وائل لكِ؟";
+        optDiv.innerHTML = "";
+        const bYes = document.createElement("button");
+        bYes.className = "btn"; bYes.innerText = "نعم، أريد رؤية نبضه ✨";
+        bYes.onclick = showLoveLetter;
+        const bNo = document.createElement("button");
+        bNo.className = "btn"; bNo.innerText = "لا، سأكمل التحدي 🎮";
+        bNo.onclick = () => playStep(nextIdx);
+        optDiv.appendChild(bYes); optDiv.appendChild(bNo);
+    }
+
+    function showLoveLetter() {
+        const qElem = document.getElementById("question");
+        const optDiv = document.getElementById("options");
+        qElem.innerHTML = `
+            <div class="love-letter">
+                يا من سكنتِ القلبَ دونَ إذنِ<br>
+                وأصبحتِ نبضي في كلِّ زمنِ<br><br>
+                إن غبتِ لحظةً ضاقَ بي الأفقُ<br>
+                وكأنَّ الروحَ تُسلبُ من بدني<br><br>
+                أحبكِ حباً لو يُقاسُ بنظرةٍ<br>
+                لأبصرتِ في عينيكِ كلَّ وطني<br><br>
+                أنتِ الحكايةُ حين تُروى بهدوء<br>
+                وأنتِ البدايةُ… وأنتِ المنتهى في زمني
+            </div>
+        `;
+        optDiv.innerHTML = "";
+        const bCont = document.createElement("button");
+        bCont.className = "btn"; bCont.style.gridColumn = "span 2";
+        bCont.innerText = "العودة للمتاهة 🔄";
+        bCont.onclick = () => playStep(globalCounter);
+        optDiv.appendChild(bCont);
+    }
+
+    function showFinalLetter() {
+        const qElem = document.getElementById("question");
+        const optDiv = document.getElementById("options");
+        qElem.innerHTML = "أحسنتِ يا أم وتين! لقد اجتزتِ الـ 50 سؤالاً.. حب وائل لكِ أكبر من كل هذه الأسئلة ❤️";
+        optDiv.innerHTML = `<button class="btn" style="grid-column: span 2;" onclick="startGame()">إعادة اللعب (أسئلة جديدة) 🔄</button>`;
+    }
+</script>
+</body>
+</html>
